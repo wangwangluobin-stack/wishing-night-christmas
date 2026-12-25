@@ -50,7 +50,7 @@ dialog{width:min(475px,calc(100% - 28px));max-height:87dvh;overflow:auto;padding
 <button id="clean" aria-pressed="false" title="隐藏文字，专注圣诞树"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></svg>纯净</button>
 <button id="replay" title="重新播放开场"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>重播</button><button class="share" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg>分享</button>
 </nav><div class="notice" role="status"></div>
-<script src="config.js"></script><script src="wish-api.js"></script><script>
+<script src="config-online.js"></script><script src="wish-api-online.js"></script><script>
 (()=>{'use strict';
 const canvas=document.querySelector('#scene'), crown=document.querySelector('#crown'), ctx=crown.getContext('2d');
 const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});
