@@ -14,13 +14,14 @@ create index if not exists wishes_visitor_idx on public.wishes(visitor_id,create
 create table if not exists public.wish_admins (user_id uuid primary key references auth.users(id) on delete cascade);
 alter table public.wishes enable row level security;
 alter table public.wish_admins enable row level security;
-revoke all on public.wishes from anon,authenticated;
-revoke all on public.wish_admins from anon,authenticated;
+revoke all on public.wishes from public,anon,authenticated;
+revoke all on public.wish_admins from public,anon,authenticated;
+grant usage on schema public to anon,authenticated;
 grant select on public.wishes to authenticated;
 create or replace function public.is_wish_admin() returns boolean language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.wish_admins where user_id=auth.uid())
 $$;
-revoke all on function public.is_wish_admin() from public;
+revoke all on function public.is_wish_admin() from public,anon;
 grant execute on function public.is_wish_admin() to authenticated;
 drop policy if exists "Only registered owner can read private wishes" on public.wishes;
 create policy "Only registered owner can read private wishes" on public.wishes for select to authenticated using(public.is_wish_admin());
@@ -30,7 +31,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare w public.wishes%rowtype;
 begin
  if p_id is null or p_visitor is null or p_wish is null or char_length(btrim(p_wish)) not between 1 and 160
- or p_kind not in ('star','ball','heart','gift','snowflake') or p_color not in ('gold','ruby','ice','emerald','rose') then
+ or p_kind is null or p_color is null or p_kind not in ('star','ball','heart','gift','snowflake') or p_color not in ('gold','ruby','ice','emerald','rose') then
   raise exception 'Invalid wish' using errcode='22023'; end if;
  -- Serialize submissions from a browser, support retries and avoid duplicate ornaments.
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_visitor::text,0));
